@@ -170,3 +170,82 @@ class CommitSuggestedBy(IdentityEvent):
 
 class CommitTestedBy(IdentityEvent):
     TYPE = "org.grimoirelab.events.commit.tested_by"
+
+
+@dataclass(kw_only=True)
+class IssueEvent(GrimoireLabEvent):
+    """Base class for the events of an issue"""
+
+    issue_id: str = field(metadata={"description": "Identifier of the issue in the data source"})
+    issue_key: str = field(
+        metadata={"description": "Identifier of the issue in its repository, as shown to the users"}
+    )
+    issue_url: str = field(metadata={"description": "URL of the issue"})
+
+
+@dataclass(kw_only=True)
+class IssueOpened(IssueEvent):
+    TYPE = "org.grimoirelab.events.issue.opened"
+
+    title: str = field(metadata={"description": "Title of the issue"})
+    description: str | None = field(metadata={"description": "Description of the issue"})
+    user: dict[str, Any] | None = field(
+        metadata={"description": "User who opened the issue, as returned by the data source"}
+    )
+    created_at: str = field(
+        metadata={"description": "Date when the issue was created, as returned by the data source"}
+    )
+    updated_at: str | None = field(
+        default=None,
+        metadata={
+            "description": "Date when the issue was last updated, as returned by the data source, "
+            "if any"
+        },
+    )
+
+
+@dataclass(kw_only=True)
+class IssueClosed(IssueEvent):
+    TYPE = "org.grimoirelab.events.issue.closed"
+
+    user: dict[str, Any] | None = field(
+        metadata={"description": "User who closed the issue, as returned by the data source"}
+    )
+    closed_at: str = field(
+        metadata={"description": "Date when the issue was closed, as returned by the data source"}
+    )
+    reason: str | None = field(
+        default=None,
+        metadata={"description": "Reason why the issue was closed, when the data source has it"},
+    )
+
+
+@dataclass(kw_only=True)
+class IssueCommented(IssueEvent):
+    TYPE = "org.grimoirelab.events.issue.commented"
+
+    comment_id: str = field(metadata={"description": "Identifier of the comment"})
+    comment_url: str = field(metadata={"description": "URL of the comment"})
+    comment_text: str | None = field(metadata={"description": "Text of the comment"})
+    user: dict[str, Any] | None = field(
+        metadata={"description": "User who commented, as returned by the data source"}
+    )
+    comment_updated_at: str | None = field(
+        default=None,
+        metadata={
+            "description": "Date when the comment was last updated, as returned by the data "
+            "source, if any"
+        },
+    )
+
+
+class IssueOpenedBy(IdentityEvent):
+    TYPE = "org.grimoirelab.events.issue.opened_by"
+
+
+class IssueClosedBy(IdentityEvent):
+    TYPE = "org.grimoirelab.events.issue.closed_by"
+
+
+class IssueCommentedBy(IdentityEvent):
+    TYPE = "org.grimoirelab.events.issue.commented_by"

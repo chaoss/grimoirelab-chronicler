@@ -194,3 +194,89 @@ Identifies the person who suggested the idea for a patch.
 Identifies the person who applied the patch and found it to have the desired effect.
 
 - Event type: `org.grimoirelab.events.commit.tested_by`
+
+### Issues
+
+Issue events describe what happened in an issue of a bug tracker or a code
+hosting platform. They only include the identifiers of the issue and facts
+whose time is known. The events of an issue are not linked to each other; they
+include the identifiers of the issue instead. Only the contributors are linked,
+to the event where they took part.
+
+#### Issue events
+
+Fields shared by the events of an issue, except the contributors.
+
+| Field     | Type     | Description                                                                                               |
+|-----------|----------|-----------------------------------------------------------------------------------------------------------|
+| issue_id  | `String` | Identifier of the issue in the data source                                                                |
+| issue_key | `String` | Identifier of the issue in its repository, as shown to the users (e.g. `1` in GitHub, `PROJ-123` in Jira) |
+| issue_url | `String` | URL of the issue                                                                                          |
+
+##### Opened
+
+The issue was created. The time of the event is the creation time.
+This event is not linked to any other event.
+
+- Event type: `org.grimoirelab.events.issue.opened`
+
+| Field       | Type     | Description                                                                        |
+|-------------|----------|------------------------------------------------------------------------------------|
+| title       | `String` | Title of the issue                                                                 |
+| description | `String` | Description of the issue                                                           |
+| user        | `Object` | User who opened the issue, as returned by the data source                          |
+| created_at  | `String` | Date when the issue was created, as returned by the data source                    |
+| updated_at  | `String` | Date when the issue was last updated, as returned by the data source, if any       |
+
+##### Closed
+
+The issue was closed. The time of the event is the closing time.
+
+- Event type: `org.grimoirelab.events.issue.closed`
+
+| Field     | Type     | Description                                                    |
+|-----------|----------|----------------------------------------------------------------|
+| user      | `Object` | User who closed the issue, as returned by the data source      |
+| closed_at | `String` | Date when the issue was closed, as returned by the data source |
+| reason    | `String` | Reason why the issue was closed, when the data source has it   |
+
+##### Commented
+
+A comment was added to the issue. The time of the event is the time when the
+comment was created.
+
+- Event type: `org.grimoirelab.events.issue.commented`
+
+| Field              | Type     | Description                                                                        |
+|--------------------|----------|------------------------------------------------------------------------------------|
+| comment_id         | `String` | Identifier of the comment                                                          |
+| comment_url        | `String` | URL of the comment                                                                 |
+| comment_text       | `String` | Text of the comment                                                                |
+| user               | `Object` | User who commented, as returned by the data source                                 |
+| comment_updated_at | `String` | Date when the comment was last updated, as returned by the data source, if any     |
+
+#### Issue contributors
+
+Information about contributors related to an issue. They have the same fields
+as the [commit contributors](#commit-contributors). Each event is linked to the
+event where the contributor took part, through the attribute `linkedevent`.
+
+##### Opened by
+
+Identifies the person who created the issue. Linked to the
+[opened](#opened) event.
+
+- Event type: `org.grimoirelab.events.issue.opened_by`
+
+##### Closed by
+
+Identifies the person who closed the issue. Linked to the [closed](#closed) event.
+
+- Event type: `org.grimoirelab.events.issue.closed_by`
+
+##### Commented by
+
+Identifies the person who wrote a comment. Linked to the
+[commented](#commented) event.
+
+- Event type: `org.grimoirelab.events.issue.commented_by`
