@@ -17,7 +17,7 @@
 
 import logging
 import re
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from typing import Any
 
 from cloudevents.http import CloudEvent
@@ -258,20 +258,20 @@ class GitEventizer(Eventizer):
     def _process_identities(
         self,
         source: str,
-        time: str,
+        time: float,
         event_uuid: str,
         event_type: str,
         commit_hash: str,
-        raw_identities: list[str],
+        raw_identities: Iterable[str],
     ) -> Generator[CloudEvent, None, None]:
-        """Obtain identity events from a list of identities.
+        """Obtain events for commit identities.
 
         :param source: data source of the event
         :param time: time of the event
         :param event_uuid: UUID of the parent event
         :param event_type: type of the identity event
         :param commit_hash: hash of the commit where identities contributed
-        :param raw_identities: list of strings with the identities information
+        :param raw_identities: sequence of strings containing identity information
 
         :returns: generator of CloudEvent with the identity information
         """
@@ -320,11 +320,11 @@ class GitEventizer(Eventizer):
 
         m = GIT_AUTHORS_REGEX.match(authors)
         if m:
-            authors = m.group("first_authors").split(",")
-            authors = [author.strip() for author in authors]
-            authors += [m.group("last_author")]
-            authors += [f"<{m.group('email')}>"]
-            return authors
+            parsed_authors = m.group("first_authors").split(",")
+            parsed_authors = [author.strip() for author in parsed_authors]
+            parsed_authors += [m.group("last_author")]
+            parsed_authors += [f"<{m.group('email')}>"]
+            return parsed_authors
         else:
             return [authors]
 
