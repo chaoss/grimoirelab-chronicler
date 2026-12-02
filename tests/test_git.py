@@ -235,6 +235,7 @@ class GitEventizerTestCase(unittest.TestCase):
         self.assertEqual(action_event.data["filename"], "aaa/otherthing.renamed")
         self.assertEqual(action_event.data["added_lines"], "1")
         self.assertEqual(action_event.data["deleted_lines"], "0")
+        self.assertIsNone(action_event.data["similarity"])
 
         identity_event = events[3]
         self.assertEqual(identity_event["id"], "b59a52f21d07a33eacb2a9b202968743755f7aa6")
@@ -411,6 +412,7 @@ class GitEventizerTestCase(unittest.TestCase):
         self.assertEqual(action_event.data["new_filename"], "packages/react-events/drag.js")
         self.assertEqual(action_event.data["added_lines"], "0")
         self.assertEqual(action_event.data["deleted_lines"], "0")
+        self.assertEqual(action_event.data["similarity"], "100")
 
         action_event = events[2]
         self.assertEqual(action_event["id"], "5e1d30f0fd85e34cb08987bbb202201a31769b39")

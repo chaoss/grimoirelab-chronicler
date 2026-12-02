@@ -216,7 +216,7 @@ class GitEventizer(Eventizer):
             filename=file_data["file"],
             modes=file_data["modes"],
             indexes=file_data["indexes"],
-            similarity=action[1:] if action in ("R", "C") else None,
+            similarity=action[1:] or None if action.startswith(("R", "C")) else None,
             new_filename=file_data.get("newfile", None),
             added_lines=file_data.get("added", None),
             deleted_lines=file_data.get("removed", None),
