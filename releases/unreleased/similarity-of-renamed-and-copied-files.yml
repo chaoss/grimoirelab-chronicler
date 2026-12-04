@@ -1,0 +1,12 @@
+---
+title: Similarity of renamed and copied files
+category: fixed
+author: Miguel Ángel Fernández Sánchez <miguelangel.fsanchez@urjc.es>
+issue: null
+notes: >
+  The field `similarity` of the events of renamed and copied
+  files was always empty. Git reports these actions with the
+  similarity score attached, such as `R100`, but the eventizer
+  only checked for `R` or `C`. Now, the score is set on these
+  events, and it is `null` when Git doesn't report it, as in
+  merge commits.
