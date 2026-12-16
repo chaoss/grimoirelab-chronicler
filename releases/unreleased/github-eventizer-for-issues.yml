@@ -1,0 +1,10 @@
+---
+title: GitHub eventizer for issues
+category: added
+author: Santiago Dueñas <sduenas@grimoirelab.org>
+issue: null
+notes: >
+  Add an eventizer for the issues of GitHub. It generates events when
+  an issue is opened, closed and commented, and events for the people
+  who did it. Pull requests, which GitHub also lists as issues, are
+  ignored for now. The eventizer is available with the name `github`.

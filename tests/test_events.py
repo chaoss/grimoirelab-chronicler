@@ -173,6 +173,157 @@ class EventTestCase(unittest.TestCase):
                 uuid="efgh",
             )
 
+    def test_issue_events(self):
+        """Check if issue events are generated with the right attributes and data"""
+
+        kwargs = {
+            "source": "https://github.com/example/repo",
+            "datasource": "github",
+            "time": 1768819553.0,
+            "issue_id": "3829113706",
+            "issue_key": "1",
+            "issue_url": "https://github.com/example/repo/issues/1",
+        }
+        issue_data = {
+            "issue_id": "3829113706",
+            "issue_key": "1",
+            "issue_url": "https://github.com/example/repo/issues/1",
+        }
+        user = {"login": "example_user", "id": 51320071}
+
+        opened = events.IssueOpened(
+            id="1",
+            title="Test issue",
+            description="Description of the issue",
+            user=user,
+            created_at="2026-01-19T10:45:53Z",
+            updated_at="2026-01-19T10:46:13Z",
+            **kwargs,
+        ).to_cloudevent()
+
+        self.assertEqual(opened["type"], "org.grimoirelab.events.issue.opened")
+        self.assertEqual(opened["datasource"], "github")
+        self.assertNotIn("linkedevent", opened.get_attributes())
+        self.assertEqual(
+            opened.data,
+            {
+                **issue_data,
+                "title": "Test issue",
+                "description": "Description of the issue",
+                "user": user,
+                "created_at": "2026-01-19T10:45:53Z",
+                "updated_at": "2026-01-19T10:46:13Z",
+            },
+        )
+
+        # The update date is optional
+        opened = events.IssueOpened(
+            id="1",
+            title="Test issue",
+            description=None,
+            user=None,
+            created_at="2026-01-19T10:45:53Z",
+            **kwargs,
+        ).to_cloudevent()
+
+        self.assertIsNone(opened.data["updated_at"])
+
+        closed = events.IssueClosed(
+            id="2",
+            user=user,
+            closed_at="2026-01-19T10:46:13Z",
+            reason="completed",
+            **kwargs,
+        ).to_cloudevent()
+
+        self.assertEqual(closed["type"], "org.grimoirelab.events.issue.closed")
+        self.assertNotIn("linkedevent", closed.get_attributes())
+        self.assertEqual(
+            closed.data,
+            {
+                **issue_data,
+                "user": user,
+                "closed_at": "2026-01-19T10:46:13Z",
+                "reason": "completed",
+            },
+        )
+
+        closed = events.IssueClosed(
+            id="3",
+            user=None,
+            closed_at="2026-01-19T10:46:13Z",
+            **kwargs,
+        ).to_cloudevent()
+
+        self.assertIsNone(closed.data["user"])
+        self.assertIsNone(closed.data["reason"])
+
+        commented = events.IssueCommented(
+            id="4",
+            comment_id="3767671300",
+            comment_url="https://github.com/example/repo/issues/1#issuecomment-3767671300",
+            comment_text="Comment 1",
+            user=user,
+            comment_updated_at="2026-01-19T10:45:59Z",
+            **kwargs,
+        ).to_cloudevent()
+
+        self.assertEqual(commented["type"], "org.grimoirelab.events.issue.commented")
+        self.assertNotIn("linkedevent", commented.get_attributes())
+        self.assertEqual(
+            commented.data,
+            {
+                **issue_data,
+                "comment_id": "3767671300",
+                "comment_url": "https://github.com/example/repo/issues/1#issuecomment-3767671300",
+                "comment_text": "Comment 1",
+                "user": user,
+                "comment_updated_at": "2026-01-19T10:45:59Z",
+            },
+        )
+
+        # The update date is optional
+        commented = events.IssueCommented(
+            id="5",
+            comment_id="3767671301",
+            comment_url="https://github.com/example/repo/issues/1#issuecomment-3767671301",
+            comment_text=None,
+            user=None,
+            **kwargs,
+        ).to_cloudevent()
+
+        self.assertIsNone(commented.data["comment_updated_at"])
+
+    def test_issue_identity_events(self):
+        """Check if the identities of issue events are generated with the right role"""
+
+        expected = {
+            events.IssueOpenedBy: ("org.grimoirelab.events.issue.opened_by", "opened_by"),
+            events.IssueClosedBy: ("org.grimoirelab.events.issue.closed_by", "closed_by"),
+            events.IssueCommentedBy: ("org.grimoirelab.events.issue.commented_by", "commented_by"),
+        }
+
+        for kls, (event_type, role) in expected.items():
+            event = kls(
+                id="1234",
+                linkedevent="abcd",
+                source="https://github.com/example/repo",
+                datasource="github",
+                time=1768819553.0,
+                name=None,
+                username="example_user",
+                email=None,
+                uuid="efgh",
+            )
+
+            cloudevent = event.to_cloudevent()
+
+            self.assertEqual(cloudevent["type"], event_type)
+            self.assertEqual(cloudevent["linkedevent"], "abcd")
+            self.assertEqual(cloudevent["datasource"], "github")
+            self.assertEqual(cloudevent.data["role"], role)
+            self.assertEqual(cloudevent.data["username"], "example_user")
+
     def test_commit_extra_fields(self):
         """Check if the extra fields of a commit are merged into the data"""
 
