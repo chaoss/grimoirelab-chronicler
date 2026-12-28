@@ -1,0 +1,12 @@
+---
+title: Commits with an empty message
+category: fixed
+author: Miguel Ángel Fernández Sánchez <miguelangel.fsanchez@urjc.es>
+issue: null
+notes: >
+  The Git eventizer failed on commits with an empty
+  message. Perceval doesn't include the field `message`
+  on these commits, but the commit events require it, so
+  the whole eventizer job stopped with an error. Now, the
+  field `message` is optional, and it is `None` on these
+  commits.
