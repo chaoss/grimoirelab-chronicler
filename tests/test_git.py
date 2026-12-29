@@ -141,6 +141,67 @@ class GitEventizerTestCase(unittest.TestCase):
         self.assertEqual(identity_event.data["role"], "committed_by")
         self.assertEqual(identity_event["datasource"], "git")
 
+    def test_eventize_item_commit_empty_message(self):
+        """Check if it produces the commit event when the message is empty"""
+
+        eventizer = GitEventizer()
+
+        # Perceval doesn't include the 'message' key
+        # when the message of the commit is empty
+        raw_item = {
+            "backend_name": "Git",
+            "backend_version": "1.0.0",
+            "category": "commit",
+            "classified_fields_filtered": None,
+            "data": {
+                "Author": "Eduardo Morais <companheiro.vermelho@example.com>",
+                "AuthorDate": "Tue Aug 14 14:45:51 2012 -0300",
+                "Commit": "Eduardo Morais <companheiro.vermelho@example.com>",
+                "CommitDate": "Tue Aug 14 14:45:51 2012 -0300",
+                "commit": "c6ba8f7a1058db3e6b4bc6f1090e932b107605fb",
+                "files": [
+                    {
+                        "action": "A",
+                        "added": "0",
+                        "file": "ddd/finalthing",
+                        "indexes": [
+                            "0000000...",
+                            "e69de29...",
+                        ],
+                        "modes": [
+                            "000000",
+                            "100644",
+                        ],
+                        "removed": "0",
+                    }
+                ],
+                "parents": [
+                    "c0d66f92a95e31c77be08dc9d0f11a16715d1885",
+                ],
+                "refs": [],
+            },
+            "offset": "c6ba8f7a1058db3e6b4bc6f1090e932b107605fb",
+            "origin": "https://example.git",
+            "perceval_version": "1.0.0",
+            "search_fields": {
+                "item_id": "c6ba8f7a1058db3e6b4bc6f1090e932b107605fb",
+            },
+            "tag": "https://example.git",
+            "timestamp": 1719313540.7217,
+            "updated_on": 1344966351.0,
+            "uuid": "439b7a02af9b8f6041951b3b2dc96b6929ea94a8",
+        }
+
+        events = eventizer.eventize_item(raw_item)
+
+        self.assertEqual(len(events), 4)
+
+        commit_event = events[0]
+        self.assertEqual(commit_event["id"], "439b7a02af9b8f6041951b3b2dc96b6929ea94a8")
+        self.assertEqual(commit_event["type"], Commit.TYPE)
+        self.assertIsNone(commit_event.data["message"])
+        self.assertEqual(commit_event.data["commit"], "c6ba8f7a1058db3e6b4bc6f1090e932b107605fb")
+
     def test_eventize_item_merge_commit(self):
         """Check if it produces the right events from a merge commit"""
 

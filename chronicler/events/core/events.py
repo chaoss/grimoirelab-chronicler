@@ -37,7 +37,7 @@ class Commit(GrimoireLabEvent):
     commit_date: str = field(metadata={"description": "Date when the commit was last modified"})
     commit: str = field(metadata={"description": "Commit hash"})
     files: list[dict[str, Any]] = field(metadata={"description": "Changed files"})
-    message: str = field(metadata={"description": "Commit message"})
+    message: str | None = field(default=None, metadata={"description": "Commit message"})
     parents: list[str] = field(metadata={"description": "Hashes of the parents of the commit"})
     refs: list[str] = field(metadata={"description": "Commit references"})
     extra: dict[str, Any] = field(
